@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { TriangleAlert, Send, CheckCircle } from 'lucide-react';
 
-export default function HomeEnquiryForm() {
+export default function HomeEnquiryForm({ defaultCity = '' }: { defaultCity?: string }) {
   const [success, setSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
@@ -80,7 +80,7 @@ export default function HomeEnquiryForm() {
           </div>
           <div className="md:col-span-2">
             <label htmlFor="formCity" className="stoic-label">City / Location <span className="opacity-60 font-normal">(Optional)</span></label>
-            <input type="text" name="city" className="stoic-input" id="formCity" placeholder="City / Location" />
+            <input type="text" name="city" className="stoic-input" id="formCity" placeholder="City / Location" defaultValue={defaultCity} />
           </div>
           <div className="md:col-span-2">
             <label htmlFor="formMessage" className="stoic-label">Message <span className="opacity-60 font-normal">(Optional)</span></label>

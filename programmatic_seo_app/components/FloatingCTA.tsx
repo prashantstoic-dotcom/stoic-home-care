@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { MessageCircle, Phone, ChevronUp } from "lucide-react";
+import { getLandingLocationByPath } from "@/lib/landing-locations";
 
-const WA_LINK =
-  "https://wa.me/917668232867?text=" +
-  encodeURIComponent("Hello Stoic Home Care, I need a patient attendant / nurse at home. Please share details and rates.");
+const BASE_WA_TEXT = "Hello Stoic Home Care, I need a patient attendant / nurse at home. Please share details and rates.";
 
 /**
  * Mobile: a slim bottom bar with two big buttons (WhatsApp + Call Now) – thumb friendly.
@@ -13,8 +13,16 @@ const WA_LINK =
  * Nothing else floats on the page, so there are never conflicting actions.
  */
 export default function FloatingCTA() {
+  const pathname = usePathname();
   const [isVisible, setIsVisible] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
+
+  const activeLocation = getLandingLocationByPath(pathname);
+  const waText =
+    activeLocation && activeLocation.key !== "home"
+      ? `Hello Stoic Home Care, I need a patient attendant / nurse at home in ${activeLocation.waLocation}. Please share details and rates.`
+      : BASE_WA_TEXT;
+  const waHref = `https://wa.me/917668232867?text=${encodeURIComponent(waText)}`;
 
   useEffect(() => {
     const showCta = () => {
@@ -62,7 +70,7 @@ export default function FloatingCTA() {
       >
         <div className="flex gap-2 md:flex-col md:gap-2.5">
           <a
-            href={WA_LINK}
+            href={waHref}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Chat with Stoic Home Care on WhatsApp"

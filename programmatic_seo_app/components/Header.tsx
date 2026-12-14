@@ -5,10 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MessageCircle, Phone } from "lucide-react";
 import BrandLogo from "./BrandLogo";
+import { CITY_LANDING_PATHS, getLandingLocationByPath } from "@/lib/landing-locations";
 
-const WA_LINK =
-  "https://wa.me/917668232867?text=" +
-  encodeURIComponent("Hello Stoic Home Care, I need a patient attendant / nurse at home. Please share details and rates.");
+const BASE_WA_TEXT = "Hello Stoic Home Care, I need a patient attendant / nurse at home. Please share details and rates.";
 
 const NAV_LINKS = [
   { href: "/services", label: "Services" },
@@ -22,6 +21,22 @@ export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
+  const normalizedPath = pathname?.toLowerCase().replace(/\/+$/, "") || "/";
+  const isCityLanding = (CITY_LANDING_PATHS as readonly string[]).includes(normalizedPath);
+  const activeLocation = getLandingLocationByPath(normalizedPath);
+  const waText =
+    activeLocation && activeLocation.key !== "home"
+      ? `Hello Stoic Home Care, I need a patient attendant / nurse at home in ${activeLocation.waLocation}. Please share details and rates.`
+      : BASE_WA_TEXT;
+  const waHref = `https://wa.me/917668232867?text=${encodeURIComponent(waText)}`;
+  const anchorPrefix = isCityLanding ? normalizedPath : "/";
+
+  const navLinks = NAV_LINKS.map((link) =>
+    link.href.startsWith("/#")
+      ? { ...link, href: `${anchorPrefix}${link.href.slice(1)}` }
+      : link
+  );
+
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -29,7 +44,7 @@ export default function Header() {
   }, []);
 
   const toggleMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
-  const isActive = (href: string) => (href.startsWith("/#") ? false : pathname?.startsWith(href));
+  const isActive = (href: string) => (href.includes("#") ? false : pathname?.startsWith(href));
 
   return (
     <>
@@ -70,7 +85,7 @@ export default function Header() {
 
             {/* Desktop links */}
             <div className="hidden lg:flex items-center gap-8 flex-1 justify-center">
-              {NAV_LINKS.map((link) => (
+              {navLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
@@ -84,7 +99,7 @@ export default function Header() {
 
             {/* Desktop actions: only WhatsApp + Call */}
             <div className="hidden lg:flex items-center gap-3 shrink-0">
-              <a href={WA_LINK} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-white bg-[var(--wa)] hover:opacity-90 transition-opacity text-sm font-semibold whitespace-nowrap">
+              <a href={waHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-white bg-[var(--wa)] hover:opacity-90 transition-opacity text-sm font-semibold whitespace-nowrap">
                 <MessageCircle size={16} /> WhatsApp
               </a>
               <a href="tel:+917668232867" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-white bg-[var(--primary)] hover:opacity-90 transition-opacity text-sm font-semibold whitespace-nowrap">
@@ -99,7 +114,7 @@ export default function Header() {
             className={`lg:hidden absolute top-full left-0 w-full bg-white shadow-lg border-t border-gray-100 overflow-hidden transition-all duration-300 ease-in-out ${isMobileMenuOpen ? "max-h-[420px] opacity-100" : "max-h-0 opacity-0"}`}
           >
             <div className="flex flex-col py-4 px-4 gap-2">
-              {NAV_LINKS.map((link) => (
+              {navLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
@@ -111,7 +126,7 @@ export default function Header() {
               ))}
 
               <div className="flex flex-col gap-2 mt-3 pt-4 border-t border-gray-100">
-                <a href={WA_LINK} target="_blank" rel="noopener noreferrer" onClick={() => setIsMobileMenuOpen(false)} className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full text-white bg-[var(--wa)] font-semibold">
+                <a href={waHref} target="_blank" rel="noopener noreferrer" onClick={() => setIsMobileMenuOpen(false)} className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full text-white bg-[var(--wa)] font-semibold">
                   <MessageCircle size={18} /> Chat on WhatsApp
                 </a>
                 <a href="tel:+917668232867" onClick={() => setIsMobileMenuOpen(false)} className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full text-white bg-[var(--primary)] font-semibold">

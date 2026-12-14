@@ -48,7 +48,7 @@ export default async function sitemap({ id }: { id: number }): Promise<MetadataR
 
   // 1. Static Routes (Strictly injected only in Chunk 1)
   if (chunkId === 1) {
-    const staticPages = ['', '/about', '/services', '/equipment', '/contact', '/blog'];
+    const staticPages = ['', '/about', '/services', '/equipment', '/contact', '/blog', '/gurgaon', '/south-delhi', '/ghaziabad', '/noida'];
     
     const mappedStaticPages = staticPages.map((route) => ({
       url: `${BASE_URL}${route}`,
