@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import LeadershipTeamSection from '../../components/LeadershipTeamSection';
+import { getTeamSchemaFields } from '../../lib/team-data';
 import { 
   Hospital, Mail, Grid2X2, Info, Heart, Activity, Flag, Rocket, Shield, 
   Factory, Star, Award, Handshake, ShieldCheck, Microscope, Home, Globe,
@@ -6,21 +8,25 @@ import {
 } from 'lucide-react';
 
 export const metadata = {
-  title: 'About Stoic Home Care | Top Home Care in Greater Noida',
-  description: 'Learn about Stoic Home Care – our mission to bring high-quality home care, skilled nursing, and elder care to your doorstep in Greater Noida & Delhi NCR.',
+  title: 'About Stoic Home Care | Leadership & Operations Team | stoiccare.in',
+  description: 'Meet the leadership and operations team at Stoic Home Care (stoiccare.in, Helpline: +91 76682 32867) — led by Founder Prashant alongside Preeti, Nisha, Kamlesh, and Shivam across Noida, Greater Noida, Ghaziabad, South Delhi & Gurgaon.',
   alternates: { canonical: '/about' }
 };
 
 export default function AboutPage() {
+  const teamSchema = getTeamSchemaFields();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "AboutPage",
     "name": "About Stoic Home Care",
     "url": "https://stoiccare.in/about",
-    "description": "Learn about Stoic Home Care – our mission to bring high-quality home care, skilled nursing, and elder care to your doorstep in Greater Noida & Delhi NCR.",
-    "publisher": {
+    "description": "Meet the leadership and operations team at Stoic Home Care (stoiccare.in) providing home care services across Noida, Greater Noida, Ghaziabad, South Delhi, and Gurgaon.",
+    "mainEntity": {
       "@type": "MedicalOrganization",
-      "name": "Stoic Home Care"
+      "name": "Stoic Home Care",
+      "url": "https://stoiccare.in",
+      "telephone": "+91-7668232867",
+      ...teamSchema
     }
   };
 
@@ -110,6 +116,9 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      {/* ══ LEADERSHIP & OPERATIONS TEAM ══ */}
+      <LeadershipTeamSection showAboutLink={false} />
 
       {/* ══ VALUES ══ */}
       <section className="py-16 lg:py-24 bg-[var(--light)]">

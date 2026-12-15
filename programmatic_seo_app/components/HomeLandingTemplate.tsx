@@ -1,6 +1,8 @@
 import { getServices, getEquipment } from '@/lib/supabase';
 import { LANDING_LOCATIONS, type LandingLocationKey } from '@/lib/landing-locations';
+import { getTeamSchemaFields } from '@/lib/team-data';
 import HomeEnquiryForm from '@/components/HomeEnquiryForm';
+import LeadershipTeamSection from '@/components/LeadershipTeamSection';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -363,6 +365,9 @@ async function HomeDynamic({
         </div>
       </section>
 
+      {/* ══ LEADERSHIP & OPERATIONS TEAM ══ */}
+      <LeadershipTeamSection showAboutLink={true} />
+
       {/* ══ ENQUIRY FORM ══ */}
       <section className="py-20">
         <div className="container mx-auto px-4">
@@ -439,6 +444,8 @@ export default function HomeLandingTemplate({
   const isHome = loc.key === 'home';
   const pageUrl = isHome ? 'https://stoiccare.in' : `https://stoiccare.in${loc.canonicalPath}`;
 
+  const teamSchema = getTeamSchemaFields();
+
   const medicalOrg: Record<string, unknown> = {
     "@type": "MedicalOrganization",
     "name": "Stoic Home Care",
@@ -452,7 +459,8 @@ export default function HomeLandingTemplate({
       "addressLocality": "Greater Noida",
       "addressRegion": "UP",
       "addressCountry": "IN"
-    }
+    },
+    ...teamSchema,
   };
 
   if (loc.schemaCity) {
