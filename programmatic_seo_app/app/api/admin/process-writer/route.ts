@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { verifySignatureAppRouter } from "@upstash/qstash/dist/nextjs";
-import { createClient } from "@supabase/supabase-js";
+import { createSafeSupabaseClient } from "@/lib/supabase";
 import { buildAdvancedWriterPrompt, GEMINI_MODEL_CONFIG, ParagraphSchema, parseAndValidateParagraph, JsonLdSchema } from "@/lib/gemini";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { zodToJsonSchema } from "zod-to-json-schema";
 import OpenAI from "openai";
 
 // Initialize Supabase Admin Client
-const supabase = createClient(
+const supabase = createSafeSupabaseClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY || 'dummy' // Bypass RLS for admin background route
 );

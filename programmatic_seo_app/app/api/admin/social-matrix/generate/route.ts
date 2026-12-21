@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { createSafeSupabaseClient } from '@/lib/supabase';
 import { generateOmnichannelContent, buildVisualPromptGenerator } from '@/lib/gemini';
 import { generateSocialImage } from '@/lib/replicate';
 import { persistSocialImage } from '@/lib/storage';
@@ -10,7 +10,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || 'dummy');
 const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
-const supabase = createClient(
+const supabase = createSafeSupabaseClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY || 'dummy'
 );

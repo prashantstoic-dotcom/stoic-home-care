@@ -1,6 +1,9 @@
 import { getAuthorBySlug } from '@/lib/supabase';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { Stethoscope, ChevronRight, ArrowRight, ShieldCheck } from 'lucide-react';
+
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: { slug: string } }) {
   const author = await getAuthorBySlug(params.slug);
@@ -8,7 +11,9 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 
   return {
     title: `${author.name} | Expert Profiles | Stoic Home Care`,
-    description: author.bio || `Learn more about ${author.name}, a certified medical expert at Stoic Home Care.`,
+    description:
+      author.bio || `Learn more about ${author.name}, a certified medical expert at Stoic Home Care.`,
+    alternates: { canonical: `/author/${params.slug}` },
   };
 }
 
@@ -18,70 +23,95 @@ export default async function AuthorProfilePage({ params }: { params: { slug: st
     notFound();
   }
 
-  // Schema for ProfilePage & Person (E-E-A-T)
+  const jobTitle = author.qualifications || author.role || 'Certified Medical Expert';
+
   const customSchema = {
-    "@context": "https://schema.org",
-    "@type": "ProfilePage",
-    "mainEntity": {
-      "@type": "Person",
-      "name": author.name,
-      "jobTitle": author.qualifications || 'Healthcare Expert',
-      "worksFor": {
-        "@type": "Organization",
-        "name": "Stoic Home Care"
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    mainEntity: {
+      '@type': 'Person',
+      name: author.name,
+      jobTitle,
+      worksFor: {
+        '@type': 'Organization',
+        name: 'Stoic Home Care',
       },
-      "description": author.bio || ''
-    }
+      description: author.bio || '',
+    },
   };
 
   const initial = author.name ? author.name.charAt(0).toUpperCase() : 'S';
 
   return (
-    <main id="main-content">
-      <header className="contact-hero-section" aria-label="Author Profile Hero">
-        <div className="container position-relative" style={{ zIndex: 2, paddingBottom: '25px' }}>
-          <div className="row align-items-center g-5 py-5 justify-content-center">
-            <div className="col-lg-8 text-center" data-aos="fade-up">
-              <div 
-                className="d-inline-flex align-items-center justify-content-center bg-white rounded-circle mb-3 shadow" 
-                style={{ width: '100px', height: '100px', fontSize: '2.5rem', fontWeight: 'bold', color: '#0CB8C9' }}
-              >
-                {initial}
-              </div>
-              <h1 className="hero-title text-white mb-2" style={{ fontSize: '3rem', fontWeight: 800 }}>{author.name}</h1>
-              <p className="hero-sub text-white-50" style={{ fontSize: '1.2rem' }}>
-                <i className="fa-solid fa-user-md me-2"></i>{author.qualifications || 'Certified Medical Expert'}
-              </p>
-            </div>
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(customSchema) }} />
+
+      {/* ══ AUTHOR HERO ══ */}
+      <header
+        className="w-full bg-gradient-to-br from-[#0f2240] via-[#1a3a6b] to-[#1a3a6b] text-white py-12 md:py-20 relative overflow-hidden mt-[76px]"
+        aria-label="Author Profile Hero"
+      >
+        <div className="absolute -top-24 -right-24 w-96 h-96 bg-[#4ecdc4]/10 blur-[90px] rounded-full pointer-events-none" aria-hidden="true"></div>
+        <div className="container mx-auto px-4 relative z-10 text-center max-w-3xl">
+          <div className="w-24 h-24 rounded-full bg-white text-[#0CB8C9] flex items-center justify-center font-extrabold text-4xl mx-auto mb-5 shadow-xl">
+            {initial}
+          </div>
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold mb-3 text-white">
+            {author.name}
+          </h1>
+          <div className="inline-flex items-center gap-2 text-sm font-bold text-[#4ecdc4] bg-white/10 px-4 py-1.5 rounded-full border border-white/20">
+            <Stethoscope className="w-4 h-4" /> {jobTitle}
           </div>
         </div>
       </header>
 
-      <section className="section-pad bg-light">
-        <div className="container">
-          {/* Visual Breadcrumbs */}
-          <nav aria-label="breadcrumb" className="mb-5">
-            <ol className="breadcrumb justify-content-center">
-              <li className="breadcrumb-item"><Link href="/">Home</Link></li>
-              <li className="breadcrumb-item"><Link href="/blog">Blog</Link></li>
-              <li className="breadcrumb-item active" aria-current="page">{author.name}</li>
-            </ol>
+      {/* ══ AUTHOR BIO ══ */}
+      <section className="py-16 bg-[#f8fbff]">
+        <div className="container mx-auto px-4">
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-8 flex flex-wrap items-center justify-center gap-2 text-sm text-[#6b82a3]"
+          >
+            <Link href="/" className="hover:text-[#1a3a6b] font-medium transition-colors">
+              Home
+            </Link>
+            <ChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
+            <Link href="/blog" className="hover:text-[#1a3a6b] font-medium transition-colors">
+              Blog
+            </Link>
+            <ChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
+            <span className="font-semibold text-[#0f2240]" aria-current="page">
+              {author.name}
+            </span>
           </nav>
 
-          <div className="row justify-content-center">
-            <div className="col-lg-8">
-              <div className="bg-white p-4 p-md-5 rounded shadow-sm text-center border border-secondary border-opacity-10" data-aos="fade-up">
-                <h2 className="h3 fw-bold mb-4" style={{ color: '#2c3e50' }}>About {author.name}</h2>
-                <p className="lead text-muted mb-0" style={{ lineHeight: 1.8 }}>
-                  {author.bio || 'This author has not provided a bio yet.'}
-                </p>
-              </div>
+          <div className="max-w-3xl mx-auto bg-white rounded-3xl p-8 sm:p-10 shadow-md border border-[#e2e8f0] text-center">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full mb-4">
+              <ShieldCheck className="w-4 h-4" /> Verified Stoic Contributor
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0f2240] mb-4">
+              About {author.name}
+            </h2>
+            <p className="text-lg text-[#354a6b] leading-relaxed mb-8">
+              {author.bio || 'This author has not provided a bio yet.'}
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link
+                href="/blog"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-bold text-white bg-gradient-to-r from-[#1a3a6b] to-[#2196d3] shadow-md hover:opacity-95 transition-opacity"
+              >
+                Read Articles <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/services"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-bold text-[#1a3a6b] border border-[#e2e8f0] bg-[#f8fbff] hover:border-[#2196d3] transition-colors"
+              >
+                Explore Home Care Services
+              </Link>
             </div>
           </div>
         </div>
       </section>
-
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(customSchema) }} />
-    </main>
+    </>
   );
 }

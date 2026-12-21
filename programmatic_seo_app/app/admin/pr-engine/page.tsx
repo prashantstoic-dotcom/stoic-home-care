@@ -1,8 +1,8 @@
-import { createClient } from "@supabase/supabase-js";
+import { createSafeSupabaseClient } from "@/lib/supabase";
 import { PROpportunity } from "@/types/pr";
 import PRReviewModal from "@/components/admin/PRReviewModal";
 
-const supabase = createClient(
+const supabase = createSafeSupabaseClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'dummy'
 );

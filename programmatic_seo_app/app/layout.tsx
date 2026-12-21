@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { GoogleTagManager } from '@next/third-parties/google';
 import dynamic from "next/dynamic";
-import { Outfit } from "next/font/google";
+import localFont from "next/font/local";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 const RentModal = dynamic(() => import("../components/modals/RentModal"), { ssr: false });
@@ -18,9 +18,10 @@ import "../public/css/base.css";
 import "swiper/css";
 import "swiper/css/pagination";
 
-const outfit = Outfit({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
+const outfit = localFont({
+  src: "./fonts/outfit-latin.woff2",
+  weight: "100 900",
+  style: "normal",
   display: "swap",
   variable: "--font-outfit",
 });

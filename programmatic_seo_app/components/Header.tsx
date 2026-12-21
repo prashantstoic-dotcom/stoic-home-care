@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MessageCircle, Phone } from "lucide-react";
 import BrandLogo from "./BrandLogo";
-import { CITY_LANDING_PATHS, getLandingLocationByPath } from "@/lib/landing-locations";
+import { getLocationContextFromPath } from "@/lib/landing-locations";
 
 const BASE_WA_TEXT = "Hello Stoic Home Care, I need a patient attendant / nurse at home. Please share details and rates.";
 
@@ -21,15 +21,12 @@ export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
-  const normalizedPath = pathname?.toLowerCase().replace(/\/+$/, "") || "/";
-  const isCityLanding = (CITY_LANDING_PATHS as readonly string[]).includes(normalizedPath);
-  const activeLocation = getLandingLocationByPath(normalizedPath);
-  const waText =
-    activeLocation && activeLocation.key !== "home"
-      ? `Hello Stoic Home Care, I need a patient attendant / nurse at home in ${activeLocation.waLocation}. Please share details and rates.`
-      : BASE_WA_TEXT;
+  const locationContext = getLocationContextFromPath(pathname);
+  const waText = locationContext.waLocation
+    ? `Hello Stoic Home Care, I need a patient attendant / nurse at home in ${locationContext.waLocation}. Please share details and rates.`
+    : BASE_WA_TEXT;
   const waHref = `https://wa.me/917668232867?text=${encodeURIComponent(waText)}`;
-  const anchorPrefix = isCityLanding ? normalizedPath : "/";
+  const anchorPrefix = locationContext.anchorPrefix;
 
   const navLinks = NAV_LINKS.map((link) =>
     link.href.startsWith("/#")

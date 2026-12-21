@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { verifySignatureAppRouter } from "@upstash/qstash/dist/nextjs";
-import { createClient } from "@supabase/supabase-js";
+import { createSafeSupabaseClient } from "@/lib/supabase";
 import { generateObject } from 'ai';
 import { google } from '@ai-sdk/google';
 import { TriageResponseSchema } from '@/lib/gemini';
 
 // Initialize Supabase Admin Client
-const supabase = createClient(
+const supabase = createSafeSupabaseClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY || 'dummy'
 );

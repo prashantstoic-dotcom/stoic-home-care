@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { createSafeSupabaseClient } from '@/lib/supabase';
 import { fetchLinkedInAPI, LINKEDIN_AUTHOR_URN } from '@/lib/linkedin';
 
-const supabase = createClient(
+const supabase = createSafeSupabaseClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY || 'dummy'
 );

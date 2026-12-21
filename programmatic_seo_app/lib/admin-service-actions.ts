@@ -1,11 +1,10 @@
 "use server";
 
-import { SUPABASE_URL, SUPABASE_KEY } from './supabase';
+import { SUPABASE_URL, SUPABASE_KEY, createSafeSupabaseClient } from './supabase';
 import { addServiceSchema } from './validations';
 import { revalidatePath } from 'next/cache';
-import { createClient } from '@supabase/supabase-js';
 
-const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
+const supabaseClient = createSafeSupabaseClient(SUPABASE_URL, SUPABASE_KEY);
 
 export async function addService(formData: FormData) {
   try {

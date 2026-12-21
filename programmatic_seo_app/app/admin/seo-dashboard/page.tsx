@@ -1,5 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
-import { SUPABASE_URL, SUPABASE_KEY } from '@/lib/supabase';
+import { SUPABASE_URL, SUPABASE_KEY, createSafeSupabaseClient } from '@/lib/supabase';
 import TrafficForecastWidget from '@/components/admin/TrafficForecastWidget';
 import CrawlBudgetWidget from '@/components/admin/CrawlBudgetWidget';
 import OrphanScannerWidget from '@/components/admin/OrphanScannerWidget';
@@ -8,7 +7,7 @@ import OrphanScannerWidget from '@/components/admin/OrphanScannerWidget';
 // We use the server environment variables
 const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || SUPABASE_KEY;
-const supabase = createClient(supabaseUrl, supabaseKey);
+const supabase = createSafeSupabaseClient(supabaseUrl, supabaseKey);
 
 // Next.js Server Component (Async)
 export default async function SEODashboard() {

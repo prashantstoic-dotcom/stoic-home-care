@@ -8,7 +8,7 @@ export type LandingLocationKey =
   | 'noida';
 
 export interface LandingLocationConfig {
-  key: LandingLocationKey;
+  key: LandingLocationKey | (string & {});
   slug: string;
   canonicalPath: string;
   cityLabel: string;
@@ -16,6 +16,39 @@ export interface LandingLocationConfig {
   heroAltLocation: string;
   defaultFormCity?: string;
   schemaCity?: string;
+}
+
+const UPPERCASE_WORDS = new Set(['dlf', 'mg', 'ncr', 'icu', 'up']);
+
+export function formatLocationName(slug: string): string {
+  return decodeURIComponent(slug)
+    .trim()
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((word) => {
+      const lower = word.toLowerCase();
+      if (UPPERCASE_WORDS.has(lower)) return lower.toUpperCase();
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
+    .join(' ');
+}
+
+export function buildDynamicLandingLocation(
+  slug: string,
+  displayName?: string
+): LandingLocationConfig {
+  const cleanSlug = slug.toLowerCase().trim();
+  const cityLabel = (displayName || formatLocationName(cleanSlug)).trim();
+  return {
+    key: cleanSlug,
+    slug: cleanSlug,
+    canonicalPath: `/location/${cleanSlug}`,
+    cityLabel,
+    waLocation: cityLabel,
+    heroAltLocation: cityLabel,
+    defaultFormCity: cityLabel,
+    schemaCity: cityLabel,
+  };
 }
 
 export const LANDING_LOCATIONS: Record<LandingLocationKey, LandingLocationConfig> = {
@@ -81,6 +114,36 @@ export function getLandingLocationByPath(pathname?: string | null): LandingLocat
   const cleanPath = pathname.toLowerCase().replace(/\/+$/, '') || '/';
   const match = Object.values(LANDING_LOCATIONS).find((loc) => loc.canonicalPath === cleanPath);
   return match || null;
+}
+
+export function getLocationContextFromPath(pathname?: string | null): {
+  isLanding: boolean;
+  anchorPrefix: string;
+  waLocation?: string;
+} {
+  if (!pathname) {
+    return { isLanding: false, anchorPrefix: '/' };
+  }
+  const cleanPath = pathname.toLowerCase().replace(/\/+$/, '') || '/';
+  const staticMatch = getLandingLocationByPath(cleanPath);
+  if (staticMatch) {
+    return {
+      isLanding: staticMatch.key !== 'home',
+      anchorPrefix: staticMatch.key === 'home' ? '/' : cleanPath,
+      waLocation: staticMatch.key === 'home' ? undefined : staticMatch.waLocation,
+    };
+  }
+  if (cleanPath.startsWith('/location/')) {
+    const slug = cleanPath.slice('/location/'.length).split('/')[0];
+    if (slug) {
+      return {
+        isLanding: true,
+        anchorPrefix: cleanPath,
+        waLocation: formatLocationName(slug),
+      };
+    }
+  }
+  return { isLanding: false, anchorPrefix: '/' };
 }
 
 export function getLandingMetadata(locationKey: LandingLocationKey): Metadata {

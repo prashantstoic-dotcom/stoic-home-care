@@ -1,5 +1,5 @@
 import { getServices, getEquipment } from '@/lib/supabase';
-import { LANDING_LOCATIONS, type LandingLocationKey } from '@/lib/landing-locations';
+import { LANDING_LOCATIONS, type LandingLocationConfig, type LandingLocationKey } from '@/lib/landing-locations';
 import { getTeamSchemaFields } from '@/lib/team-data';
 import HomeEnquiryForm from '@/components/HomeEnquiryForm';
 import LeadershipTeamSection from '@/components/LeadershipTeamSection';
@@ -9,21 +9,32 @@ import {
   Hospital, Stethoscope, Users, Baby, ShieldPlus, Activity, Phone,
   CalendarCheck, Star, Zap, Award, LayoutGrid, ArrowRight, ListTodo,
   Boxes, MessageCircle, MapPin, ClipboardList, Pill, Dumbbell,
-  ShieldCheck, Check, Sun, Clock, HeartHandshake
+  ShieldCheck, Check, Sun, Clock, HeartHandshake, ChevronRight
 } from 'lucide-react';
 import { Suspense } from 'react';
+
+export interface LocationServiceItem {
+  slug: string;
+  page_title: string;
+  meta_desc?: string;
+  category?: string;
+}
 
 const WA_NUMBER = '917668232867';
 const waLink = (msg: string) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
 
 async function HomeDynamic({
   waLocation,
+  cityLabel,
   defaultFormCity,
   isHome,
+  locationServices,
 }: {
   waLocation: string;
+  cityLabel: string;
   defaultFormCity?: string;
   isHome: boolean;
+  locationServices?: LocationServiceItem[];
 }) {
   let services: any[] = [];
   let equipment: any[] = [];
@@ -157,6 +168,75 @@ async function HomeDynamic({
           </div>
         </div>
       </section>
+
+      {/* ══ LOCATION-SPECIFIC SERVICES DIRECTORY (when rendered on /location/[slug]) ══ */}
+      {locationServices && locationServices.length > 0 && (
+        <section id="location-services" className="scroll-mt-24 py-16 lg:py-20 bg-white border-t border-gray-100">
+          <div className="container mx-auto px-4">
+            <nav aria-label="Breadcrumb" className="mb-8 flex flex-wrap items-center gap-2 text-sm text-[#6b82a3]">
+              <Link href="/" className="hover:text-[#1a3a6b] font-medium transition-colors">Home</Link>
+              <ChevronRight className="w-4 h-4 text-gray-400" />
+              <Link href="/locations" className="hover:text-[#1a3a6b] font-medium transition-colors">Locations</Link>
+              <ChevronRight className="w-4 h-4 text-gray-400" />
+              <span className="font-semibold text-[#0f2240]" aria-current="page">{cityLabel}</span>
+            </nav>
+
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-6">
+              <div className="lg:max-w-2xl">
+                <div className="inline-flex items-center text-sm font-bold text-[#2196d3] uppercase tracking-wider mb-3 bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
+                  <MapPin className="w-4 h-4 mr-2" /> Available in {cityLabel}
+                </div>
+                <h2 className="text-3xl md:text-4xl font-extrabold text-[#0f2240] mb-4">
+                  Specialized Home Care Services in {cityLabel}
+                </h2>
+                <div className="w-20 h-1.5 bg-gradient-to-r from-[#1a3a6b] to-[#4ecdc4] rounded-full mb-4"></div>
+                <p className="text-lg text-[#6b82a3]">
+                  Explore all nursing, patient attendant, physiotherapy, elder care, and medical equipment services available in {cityLabel}.
+                </p>
+              </div>
+              <div className="text-left lg:text-right shrink-0">
+                <Link
+                  href="/locations"
+                  className="inline-flex items-center px-6 py-3 rounded-full font-bold text-[#1a3a6b] bg-[#f8fbff] border border-[#e2e8f0] hover:border-[#2196d3] hover:text-[#2196d3] transition-colors"
+                >
+                  All Service Areas <ArrowRight className="w-4 h-4 ml-2" />
+                </Link>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {locationServices.map((svc) => (
+                <article
+                  key={svc.slug}
+                  className="bg-[#f8fbff] rounded-2xl p-6 border border-[#e2e8f0] hover:bg-white hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col"
+                >
+                  <div className="mb-3">
+                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-[#0CB8C9]/10 text-[#0e7490]">
+                      {svc.category || 'Home Care'}
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-bold text-[#0f2240] mb-2.5 leading-snug">
+                    <Link href={`/service/${svc.slug}`} className="hover:text-[#2196d3] transition-colors">
+                      {svc.page_title}
+                    </Link>
+                  </h3>
+                  {svc.meta_desc && (
+                    <p className="text-sm text-[#6b82a3] leading-relaxed mb-5 flex-grow line-clamp-3">
+                      {svc.meta_desc}
+                    </p>
+                  )}
+                  <Link
+                    href={`/service/${svc.slug}`}
+                    className="mt-auto inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl border border-[#2196d3] text-[#1a3a6b] font-bold text-sm hover:bg-[#1a3a6b] hover:text-white hover:border-[#1a3a6b] transition-colors"
+                  >
+                    View Details <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ══ HOW IT WORKS ══ */}
       <section className="py-20 bg-[#f8fbff] overflow-hidden">
@@ -437,10 +517,14 @@ async function HomeDynamic({
 
 export default function HomeLandingTemplate({
   locationKey = 'home',
+  customLocation,
+  locationServices,
 }: {
   locationKey?: LandingLocationKey;
+  customLocation?: LandingLocationConfig;
+  locationServices?: LocationServiceItem[];
 }) {
-  const loc = LANDING_LOCATIONS[locationKey];
+  const loc = customLocation || LANDING_LOCATIONS[locationKey];
   const isHome = loc.key === 'home';
   const pageUrl = isHome ? 'https://stoiccare.in' : `https://stoiccare.in${loc.canonicalPath}`;
 
@@ -448,9 +532,9 @@ export default function HomeLandingTemplate({
 
   const medicalOrg: Record<string, unknown> = {
     "@type": "MedicalOrganization",
-    "name": "Stoic Home Care",
+    "name": isHome ? "Stoic Home Care" : `Stoic Home Care ${loc.cityLabel}`,
     "url": pageUrl,
-    "logo": "https://stoiccare.in/logo.png",
+    "logo": "https://stoiccare.in/images/logo.png",
     "description": `Patient attendants, elderly caretakers and trained home nurses for 12-hour and 24-hour duty in ${loc.cityLabel}.`,
     "telephone": "+91-7668232867",
     "address": {
@@ -470,21 +554,50 @@ export default function HomeLandingTemplate({
     };
   }
 
+  if (locationServices && locationServices.length > 0) {
+    medicalOrg.hasOfferCatalog = {
+      "@type": "OfferCatalog",
+      "name": `Home Care Services in ${loc.cityLabel}`,
+      "itemListElement": locationServices.map((page, index) => ({
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": page.page_title,
+          "url": `https://stoiccare.in/service/${page.slug}`
+        },
+        "position": index + 1
+      }))
+    };
+  }
+
+  const graphNodes: Record<string, unknown>[] = [
+    {
+      "@type": "WebSite",
+      "name": "Stoic Home Care",
+      "url": "https://stoiccare.in",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://stoiccare.in/services?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    },
+    medicalOrg,
+  ];
+
+  if (locationServices && locationServices.length > 0) {
+    graphNodes.push({
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://stoiccare.in/" },
+        { "@type": "ListItem", "position": 2, "name": "Locations", "item": "https://stoiccare.in/locations" },
+        { "@type": "ListItem", "position": 3, "name": loc.cityLabel, "item": pageUrl }
+      ]
+    });
+  }
+
   const jsonLd = {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        "name": "Stoic Home Care",
-        "url": "https://stoiccare.in",
-        "potentialAction": {
-          "@type": "SearchAction",
-          "target": "https://stoiccare.in/services?q={search_term_string}",
-          "query-input": "required name=search_term_string"
-        }
-      },
-      medicalOrg,
-    ]
+    "@graph": graphNodes,
   };
 
   const plans = [
@@ -623,8 +736,10 @@ export default function HomeLandingTemplate({
       <Suspense fallback={<div style={{minHeight: '50vh', display: 'flex', justifyContent: 'center', alignItems: 'center'}}><div style={{width:32,height:32,border:'3px solid #e5e7eb',borderTopColor:'#0CB8C9',borderRadius:'50%',animation:'spin 0.6s linear infinite'}}></div></div>}>
         <HomeDynamic
           waLocation={loc.waLocation}
+          cityLabel={loc.cityLabel}
           defaultFormCity={loc.defaultFormCity}
           isHome={isHome}
+          locationServices={locationServices}
         />
       </Suspense>
     </div>

@@ -1,11 +1,23 @@
-export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-export const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_KEY;
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-if (!SUPABASE_URL || !SUPABASE_KEY) {
-  throw new Error("CRITICAL ERROR: Supabase credentials missing from environment variables. Please set SUPABASE_URL and SUPABASE_ANON_KEY.");
+export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '';
+export const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_KEY || '';
+
+const BUILD_FALLBACK_SUPABASE_URL = 'https://placeholder.supabase.co';
+const BUILD_FALLBACK_SUPABASE_KEY = 'placeholder-key';
+
+/**
+ * Create a Supabase client without throwing during Next.js build-time module collection when env vars are unset.
+ */
+export function createSafeSupabaseClient(url?: string, key?: string): SupabaseClient {
+  return createClient(
+    url || SUPABASE_URL || BUILD_FALLBACK_SUPABASE_URL,
+    key || SUPABASE_KEY || BUILD_FALLBACK_SUPABASE_KEY
+  );
 }
 
 export async function fetchSupabase(endpoint: string, options: RequestInit = {}) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return null;
   const url = `${SUPABASE_URL}/rest/v1/${endpoint}`;
   try {
     const res = await fetch(url, {
@@ -31,6 +43,7 @@ export async function fetchSupabase(endpoint: string, options: RequestInit = {})
 }
 
 export async function fetchSupabaseCount(endpoint: string, options: RequestInit = {}) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return 0;
   const url = `${SUPABASE_URL}/rest/v1/${endpoint}`;
   try {
     const res = await fetch(url, {
@@ -251,15 +264,15 @@ export async function getPagesByLocation(location: string) {
 
 export async function getLinkDictionary() {
   const dictionary: Record<string, string> = {
-    'ICU Setup at Home': '/category/icu-setup',
-    'ICU Setup': '/category/icu-setup',
+    'ICU Setup at Home': '/category/icu-nursing',
+    'ICU Setup': '/category/icu-nursing',
     'Oxygen Cylinder': '/category/oxygen-cylinder',
-    'Oxygen Concentrator': '/category/oxygen-concentrator',
-    'Home Nursing': '/category/home-nursing',
+    'Oxygen Concentrator': '/category/oxygen-cylinder',
+    'Home Nursing': '/category/nursing-care',
     'Elder Care': '/category/elder-care',
-    'Patient Care': '/category/patient-care',
+    'Patient Care': '/category/elder-care',
     'Physiotherapy': '/category/physiotherapy',
-    'Stroke Patient Care': '/category/patient-care',
+    'Stroke Patient Care': '/category/physiotherapy',
   };
   const seoPages = await getAllSeoPages();
   if (seoPages) {

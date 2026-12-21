@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { createSafeSupabaseClient } from '@/lib/supabase';
 import * as cheerio from 'cheerio';
 
 // Setup supabase
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'dummy';
-const supabase = createClient(supabaseUrl, supabaseServiceKey);
+const supabase = createSafeSupabaseClient(supabaseUrl, supabaseServiceKey);
 
 // Helper: Fetch Top 5 URLs from Google Custom Search API
 async function fetchTopCompetitors(keyword: string): Promise<string[]> {

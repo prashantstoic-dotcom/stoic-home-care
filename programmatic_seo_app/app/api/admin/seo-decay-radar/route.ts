@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import { getGSCAuth } from '@/lib/gsc';
-import { createClient } from '@supabase/supabase-js';
+import { createSafeSupabaseClient } from '@/lib/supabase';
 
 // Initialize Supabase Client
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'dummy';
-const supabase = createClient(supabaseUrl, supabaseServiceKey);
+const supabase = createSafeSupabaseClient(supabaseUrl, supabaseServiceKey);
 
 export async function POST(req: Request) {
   try {

@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
 // ==============================================================================
@@ -7,7 +6,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 // Goal: Convert user query to vector and find the best matching pages in Supabase.
 // ==============================================================================
 
-import { SUPABASE_URL, SUPABASE_KEY } from '@/lib/supabase';
+import { SUPABASE_URL, SUPABASE_KEY, createSafeSupabaseClient } from '@/lib/supabase';
 
 export async function POST(req: Request) {
   try {
@@ -16,7 +15,7 @@ export async function POST(req: Request) {
     const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || SUPABASE_KEY;
     
     // Safely fallback to a dummy URL during build time to avoid createClient throwing Error
-    const supabase = createClient(supabaseUrl || process.env.SUPABASE_URL, supabaseKey || 'dummy');
+    const supabase = createSafeSupabaseClient(supabaseUrl, supabaseKey);
     
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || 'dummy_key');
     const body = await req.json();

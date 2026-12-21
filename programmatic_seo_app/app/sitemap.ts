@@ -1,6 +1,5 @@
 import { MetadataRoute } from 'next';
-import { createClient } from '@supabase/supabase-js';
-import { fetchSupabase, SUPABASE_URL, SUPABASE_KEY } from '@/lib/supabase';
+import { fetchSupabase, SUPABASE_URL, SUPABASE_KEY, createSafeSupabaseClient } from '@/lib/supabase';
 import { CONFIG } from '@/lib/config';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || CONFIG.BASE_URL;
@@ -8,7 +7,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || CONFIG.BASE_URL;
 // Safely initialize Supabase Client for precise counting
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || SUPABASE_URL;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || SUPABASE_KEY;
-const supabase = createClient(supabaseUrl, supabaseKey);
+const supabase = createSafeSupabaseClient(supabaseUrl, supabaseKey);
 
 // 1. ISR Database Protection (24 hours cache)
 export const revalidate = 86400;
@@ -48,7 +47,7 @@ export default async function sitemap({ id }: { id: number }): Promise<MetadataR
 
   // 1. Static Routes (Strictly injected only in Chunk 1)
   if (chunkId === 1) {
-    const staticPages = ['', '/about', '/services', '/equipment', '/contact', '/blog', '/gurgaon', '/south-delhi', '/ghaziabad', '/noida'];
+    const staticPages = ['', '/about', '/services', '/equipment', '/contact', '/blog', '/locations', '/gurgaon', '/south-delhi', '/ghaziabad', '/noida'];
     
     const mappedStaticPages = staticPages.map((route) => ({
       url: `${BASE_URL}${route}`,
@@ -114,18 +113,32 @@ export default async function sitemap({ id }: { id: number }): Promise<MetadataR
     .select('slug, category, created_at')
     .range(offset, limit);
 
-  if (!seoError && seoPages) {
+  if (!seoError && seoPages && seoPages.length > 0) {
     finalRoutes.push(
-      ...seoPages.map((page: any) => {
-        const catSlug = page.category ? page.category.toLowerCase().replace(/\s+/g, '-') + '/' : '';
-        return {
-          url: `${BASE_URL}/${catSlug}${page.slug}`,
-          lastModified: page.created_at ? new Date(page.created_at) : new Date(),
-          changeFrequency: 'monthly' as const,
-          priority: 0.9,
-        };
-      })
+      ...seoPages.map((page: any) => ({
+        url: `${BASE_URL}/service/${page.slug}`,
+        lastModified: page.created_at ? new Date(page.created_at) : new Date(),
+        changeFrequency: 'monthly' as const,
+        priority: 0.9,
+      }))
     );
+  } else if (chunkId === 1) {
+    try {
+      const { getAllSeoPages } = await import('@/lib/supabase');
+      const fallbackPages = await getAllSeoPages();
+      if (fallbackPages && fallbackPages.length > 0) {
+        finalRoutes.push(
+          ...fallbackPages.map((page: any) => ({
+            url: `${BASE_URL}/service/${page.slug}`,
+            lastModified: new Date(),
+            changeFrequency: 'monthly' as const,
+            priority: 0.9,
+          }))
+        );
+      }
+    } catch (e) {
+      console.error("Error fetching fallback SEO pages for sitemap:", e);
+    }
   }
 
   return finalRoutes;

@@ -66,7 +66,7 @@ export default function HomeEnquiryForm({ defaultCity = '' }: { defaultCity?: st
           <div>
             <label htmlFor="formService" className="stoic-label">Service <span className="opacity-60 font-normal">(Optional)</span></label>
             <select name="service_name" className="stoic-input" id="formService" defaultValue="">
-              <option value="" disabled></option>
+              <option value="">Select Service (Optional)</option>
               <option value="ICU Setup @ Home">ICU Setup @ Home</option>
               <option value="ICU Trained Nursing">ICU Trained Nursing</option>
               <option value="Old Age Care">Old Age Care</option>
