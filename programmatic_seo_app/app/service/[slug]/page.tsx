@@ -211,7 +211,7 @@ export default async function ServiceLandingPage({ params }: { params: { slug: s
     '12-Hour & 24-Hour Duty Shifts',
     'Police-Verified & Trained Staff',
     `Same-Day Placement in ${location}`,
-    'Transparent Rates Starting ₹999',
+    'Transparent Rates Starting ₹1,100/day',
     '24/7 Care Coordinator Support',
     'Replacement Guarantee',
   ];
@@ -304,7 +304,7 @@ export default async function ServiceLandingPage({ params }: { params: { slug: s
                     Verified Home Care in {location}
                   </div>
                   <div className="text-xs font-semibold text-[#6b82a3]">
-                    Starting from ₹999 · 12-Hour &amp; 24-Hour Duty
+                    Starting from ₹1,100/day · 12-Hour &amp; 24-Hour Duty
                   </div>
                 </div>
               </div>
@@ -352,7 +352,7 @@ export default async function ServiceLandingPage({ params }: { params: { slug: s
             <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-6">
               <div className="bg-[#fffaf3] border border-amber-200/80 rounded-3xl p-6 shadow-sm">
                 <span className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-3">
-                  Starting from ₹999 · पारदर्शी दरें
+                  Starting from ₹1,100/day · पारदर्शी दरें
                 </span>
                 <h2 className="text-xl font-extrabold text-[#0f2240] mb-2">
                   Book {category} in {location}

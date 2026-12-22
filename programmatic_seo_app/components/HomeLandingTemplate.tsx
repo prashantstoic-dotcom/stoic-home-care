@@ -601,9 +601,9 @@ export default function HomeLandingTemplate({
   };
 
   const plans = [
-    { Icon: Sun, title: "12-Hour Attendant", hi: "12 घंटे की ड्यूटी", price: "₹999", text: "Day or night shift. Help with bathing, feeding, medicines on time, walking, hygiene and company for your patient.", msg: "12-hour patient attendant" },
-    { Icon: Clock, title: "24-Hour Attendant", hi: "24 घंटे की देखभाल", price: "₹1,100", text: "Round-the-clock care for patients who cannot be left alone, so the family can rest and carry on with work.", msg: "24-hour patient attendant" },
-    { Icon: HeartHandshake, title: "Home Nurse", hi: "ट्रेंड नर्स घर पर", price: "₹999", text: "Trained nurse for injections, IV drip, dressing, catheter and tube care, BP & sugar checks and care after surgery.", msg: "home nurse" },
+    { Icon: Sun, title: "12-Hour Attendant", hi: "12 घंटे की ड्यूटी", price: "₹1,100/day", text: "Day or night shift. Help with bathing, feeding, medicines on time, walking, hygiene and company for your patient.", msg: "12-hour patient attendant" },
+    { Icon: Clock, title: "24-Hour Attendant", hi: "24 घंटे की देखभाल", price: "₹1,300/day", text: "Round-the-clock care for patients who cannot be left alone, so the family can rest and carry on with work.", msg: "24-hour patient attendant" },
+    { Icon: HeartHandshake, title: "Home Nurse", hi: "ट्रेंड नर्स घर पर", price: "₹1,100/day", text: "Trained nurse for injections, IV drip, dressing, catheter and tube care, BP & sugar checks and care after surgery.", msg: "home nurse" },
   ];
 
   return (
@@ -685,10 +685,10 @@ export default function HomeLandingTemplate({
         <div className="container">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#15803d] font-bold text-xs uppercase tracking-wider mb-3">
-              Starting from ₹999 · पारदर्शी दरें
+              Starting from ₹1,100/day · पारदर्शी दरें
             </span>
             <h2 className="font-outfit text-3xl md:text-4xl font-extrabold text-[#0f2240] mb-3">Choose the care your family needs</h2>
-            <p className="text-lg text-[#6b82a3]">Simple duty plans for patients and elders at home. <strong>Service starts from ₹999.</strong> Tell us the patient&apos;s condition and we will suggest the right staff.</p>
+            <p className="text-lg text-[#6b82a3]">Simple duty plans for patients and elders at home. <strong>Service starts from ₹1,100/day.</strong> Tell us the patient&apos;s condition and we will suggest the right staff.</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
